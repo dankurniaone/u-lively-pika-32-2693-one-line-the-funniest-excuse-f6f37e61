@@ -14,10 +14,21 @@ def output_dirs():
         candidates.append(Path(env_dir))
     candidates.append(Path("/output"))
     candidates.append(Path("./output"))
-    return candidates
+    # Dedupe targets (e.g. env var pointing at ./output) while keeping order.
+    seen = set()
+    unique = []
+    for directory in candidates:
+        key = os.path.abspath(directory)
+        if key not in seen:
+            seen.add(key)
+            unique.append(directory)
+    return unique
 
 
 def main():
+    # Length / shape guard: the entry must stay exactly one short line.
+    if not LINE.strip() or "\n" in LINE or len(LINE) > 280:
+        return 1
     written = []
     for directory in output_dirs():
         try:
